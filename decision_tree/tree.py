@@ -10,20 +10,37 @@ class DecisionTree:
     self.root = None
 
   def gini(self, data):
-    # Gini(S) = 1 - sum(p_i^2) over the classes of the target column
-    raise NotImplementedError
+    # Gini(S) = 1 - sum(p_i^2)
+    total = 0
+    for count in data[self.target].value_counts():
+      total += (count / len(data)) ** 2
+    return 1 - total
 
   def weighted_gini(self, data, attribute):
-    # Gini(A) = sum(n_v / n * Gini(S_v)) over the values of the attribute
-    raise NotImplementedError
+    # Gini(A) = sum(n_v / n * Gini(S_v)) 
+    weighted_total = 0
+    pondered_gini = 0
+    for value in data[attribute].unique():
+      group = data[data[attribute] == value]
+      group_gini = self.gini(group)   
+      weight = len(group) / len(data)
+      pondered_gini += group_gini * weight
+    return pondered_gini                     
 
   def gain(self, data, attribute):
     # gain = Gini(S) - Gini(A)
-    raise NotImplementedError
+    return self.gini(data) - self.weighted_gini(data, attribute)
 
   def best_attribute(self, data, attributes):
     # attribute with the highest gain (ties: first one in the list)
-    raise NotImplementedError
+    best = attributes[0]
+    max_gain = self.gain(data, best)
+    for attribute in attributes[1:]:
+      gain = self.gain(data, attribute)
+      if gain > max_gain:
+        max_gain = gain
+        best = attribute
+    return best
 
   def build(self, data, attributes):
     # recursive: leaf if the node is pure (or no attributes left -> majority class),
